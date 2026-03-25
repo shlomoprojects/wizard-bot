@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בוט ג'ובים WIZARD</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;direction:rtl;background:#f0f2f5;min-height:100vh;padding:12px}
+.card{background:#fff;border-radius:14px;padding:20px;max-width:680px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.icon{width:40px;height:40px;background:#185FA5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+h1{font-size:17px;font-weight:700;color:#1a1a1a}
+.sub{font-size:12px;color:#888;margin-bottom:18px;padding-right:50px}
+label{display:block;font-size:13px;font-weight:700;color:#333;margin-bottom:6px}
+select{width:100%;padding:11px 12px;border:1.5px solid #ddd;border-radius:9px;font-size:15px;background:#fff;color:#1a1a1a;direction:rtl;margin-bottom:14px;-webkit-appearance:auto;appearance:auto}
+select:focus{outline:none;border-color:#185FA5}
+#task-wrap{display:none}
+.result{display:none;margin-top:6px}
+.res-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-top:14px;border-top:1px solid #eee}
+.res-title{font-size:15px;font-weight:700;color:#1a1a1a}
+.badge{font-size:11px;padding:3px 11px;border-radius:20px;font-weight:700}
+.sc{background:#E6F1FB;color:#185FA5}
+.cntb{background:#EAF3DE;color:#2E6B10}
+.cn{background:#FDECEA;color:#A32D2D}
+.ch{background:#EEEDFE;color:#3C3489}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7f7f7;padding:9px 10px;text-align:right;font-weight:700;color:#555;border-bottom:2px solid #eee;font-size:12px}
+td{padding:9px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#fafafa}
+.num{color:#999;font-size:12px;font-weight:700;width:55px}
+.code{font-family:monospace;font-size:12px;color:#185FA5;background:#E6F1FB;padding:2px 7px;border-radius:5px;display:inline-block}
+.wt{font-size:11px}
+.wtag{display:inline-block;background:#f0f0f0;border-radius:4px;padding:1px 6px;margin:2px;font-size:11px;color:#444}
+.cp{width:100%;padding:11px;background:#185FA5;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px}
+.cp:active{background:#0C447C}
+.cp.ok{background:#2E6B10}
+footer{text-align:center;font-size:11px;color:#ccc;margin-top:16px}
+@media(max-width:420px){td,th{padding:7px 6px;font-size:12px}.res-title{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="icon">WIZ</div>
+    <h1>בוט ג'ובים WIZARD</h1>
+  </div>
+  <p class="sub">בחר קטגוריה וסוג משימה לקבלת רשימת הג'ובים</p>
+
+  <label>קטגוריה</label>
+  <select id="cat" onchange="loadTasks()">
+    <option value="">— בחר קטגוריה —</option>
+    <option value="SC">SC – תקלות</option>
+    <option value="CN_T">CN_T – מעבר דירה</option>
+    <option value="CN">CN – התקנות</option>
+    <option value="CH">CH – שינויים</option>
+  </select>
+
+  <div id="task-wrap">
+    <label>סוג משימה</label>
+    <select id="task" onchange="showJobs()">
+      <option value="">— בחר משימה —</option>
+    </select>
+  </div>
+
+  <div class="result" id="result"></div>
+  <footer>WIZARD Job Bot</footer>
+</div>
+
+<script>
+var D={
+"SC":{
+"תקלה חלקית":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תקלת SAT/OTT","c":"35Y","w":"A19, A30, A39"},{"n":"תקלה חלקית","c":"3R8","w":"A07, A09, A10, A12, A13, A17, A18, A19, A20, A21, A22, A23, A27, A30, A39"},{"n":"ממיר תקול","c":"ממיר תקול SD/HD","w":"A07, A09, A30"}],
+"תקלת yes Fiber":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תקלת OTT","c":"38Y","w":"A19, A30, A39"},{"n":"תקלה מלאה","c":"3R7","w":"A07, A09, A10, A12, A13, A17, A18, A19, A20, A21, A22, A23, A27, A30, A39"},{"n":"תקלת YES FIBER","c":"תקלת YES FIBER","w":"A07, A09, A12, A30"}],
+"SC LIGHT":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תקלת SAT/OTT","c":"35Y","w":"A19, A30, A39"},{"n":"תקלה לייט","c":"30I","w":"A17, A19"},{"n":"נושא התקלה (ממיר תקול)","c":"ממיר תקול","w":"A07, A09, A30"}],
+"תקלה מלאה":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תקלת SAT/OTT","c":"35Y","w":"A19, A30, A39"},{"n":"תקלה מלאה","c":"3R7","w":"A07, A09, A10, A12, A13, A17, A18, A19, A20, A21, A22, A23, A27, A30, A39"},{"n":"נושא התקלה (ממיר תקול)","c":"ממיר תקול","w":"A07, A09, A30"}],
+"SC שליחות":[{"n":"הגעה לבית הלקוח","c":"AAA","w":""},{"n":"שליח ללא חיוב","c":"X1T","w":""},{"n":"תוכן השליחה(איסוף,מסירה)","c":"שליח","w":"A03, A19, A39"}]
+},
+"CN_T":{
+"מעבר דירה V":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"בקרת מעבר דירה","c":"344","w":"A17"},{"n":"ז. התקנת מתקדם","c":"44S","w":""},{"n":"שקע מעבר דירה","c":"AA2","w":"A17"},{"n":"כמות ממירים קיימים","c":"AKO","w":"A17"},{"n":"דמי התקנה","c":"MYP","w":""}],
+"מעבר דירה A":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"אינדיקציה מעבר דירה","c":"MDI","w":""},{"n":"שקע מעבר דירה","c":"AA2","w":"A17"},{"n":"כמות ממירים קיימים","c":"AKO","w":"A17"},{"n":"כמות VOD קיים","c":"VIN","w":"A31"},{"n":"התקנה ללא חיוב","c":"MY0","w":""}],
+"מעבר דירה וילה חמה":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"וילה מרושתת","c":"32P","w":"A31"},{"n":"אינדיקציה מעבר דירה","c":"MDI","w":""},{"n":"שקע מעבר דירה","c":"AA2","w":"A17"},{"n":"כמות ממירים קיימים","c":"AKO","w":"A17"},{"n":"כמות VOD קיים","c":"VIN","w":"A31"}],
+"מעבר דירה yes Fiber-A":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"אינדיקציה מעבר דירה","c":"MDI","w":""},{"n":"דמי התקנה yesFiber","c":"3PY","w":"A12, A30, A41"},{"n":"התקנת סיבים מד","c":"42S","w":"A12, A30, A41"},{"n":"חיבור ראוטר FIBER מד","c":"42N","w":"A12, A30, A41"},{"n":"כמות שקעי רשת קיימים","c":"38E","w":"A46"},{"n":"כמות ציוד רשת קיימים","c":"38D","w":"A46"}],
+"מעבר דירה V מיוחד":[{"n":"הגעה לבית הלקוח","c":"AAA","w":""},{"n":"העתק לבניין ללא צלחת","c":"205","w":"A17"},{"n":"צורך בצוות וילות","c":"33F","w":"A26, A30, A37"},{"n":"בקרת מעבר דירה","c":"344","w":"A17"},{"n":"צלחת 80","c":"D80","w":"A10, A16, A20, A26, A30, A43"},{"n":"שקע מעבר דירה","c":"AA2","w":"A17"},{"n":"כמות ממירים קיימים","c":"AKO","w":"A17"},{"n":"כיוון/החלפת צלחת","c":"כיוון/החלפת צלחת","w":"A07, A09"},{"n":"התקנה חמה עסקי + ז. התקנת מתקדם","c":"התקנה חמה עסקי","w":"A16, A17"}],
+"מעבר דירה yes Fiber-V":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"וילה מרושתת","c":"32P","w":"A31"},{"n":"אינדיקציה מעבר דירה","c":"MDI","w":""},{"n":"שקע מעבר דירה","c":"AA2","w":"A17"},{"n":"דמי התקנה yesFiber","c":"3PY","w":"A12, A30, A41"},{"n":"התקנת סיבים מד","c":"42S","w":"A12, A30, A41"},{"n":"חיבור ראוטר FIBER מד","c":"42N","w":"A12, A30, A41"},{"n":"כמות שקעי רשת קיימים","c":"38E","w":"A46"},{"n":"כמות ציוד רשת קיימים","c":"38D","w":"A46"},{"n":"לקוח מעורב SAT+OTT","c":"לקוח מעורב SAT+OTT","w":"A07, A09"}],
+"מעבר דירה yes Fiber-V חמה":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"וילה מרושתת","c":"32P","w":"A31"},{"n":"אינדיקציה מעבר דירה","c":"MDI","w":""},{"n":"שקע מעבר דירה","c":"AA2","w":"A17"},{"n":"דמי התקנה yesFiber","c":"3PY","w":"A12, A30, A41"},{"n":"התקנת סיבים מד","c":"42S","w":"A12, A30, A41"},{"n":"חיבור ראוטר FIBER מד","c":"42N","w":"A12, A30, A41"},{"n":"כמות שקעי רשת קיימים","c":"38E","w":"A46"},{"n":"כמות ציוד רשת קיימים","c":"38D","w":"A46"},{"n":"לקוח מעורב SAT+OTT","c":"לקוח מעורב SAT+OTT","w":"A07, A09"}]
+},
+"CN":{
+"התקנה A":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"דמי התקנה","c":"MYP","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת ממירים","c":"התקנת ממירים","w":"A16, A17, A37"}],
+"התקנה V":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"דמי התקנה","c":"MYP","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת ממירים","c":"התקנת ממירים","w":"A16, A17, A37"}],
+"התקנת yes Fiber-V":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"דמי התקנה","c":"MYP","w":""},{"n":"התקנת ראוטר yesFiber","c":"3PN","w":"A12, A30, A41"},{"n":"חיבור סיבים yesFiber","c":"3PS","w":"A12, A30, A41"},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת ממירים","c":"התקנת ממירים","w":"A16, A17, A37"}],
+"התקנה וילה חמה":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"דמי התקנה","c":"MYP","w":""},{"n":"שקע חינם במועד ראשון","c":"ABO","w":"A11, A16, A17"},{"n":"התקנה חמה CNN","c":"309","w":"A17"},{"n":"התקנת ממירים","c":"התקנת ממירים","w":"A16, A17, A37"}],
+"התקנת yes Fiber-A":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"דמי התקנה","c":"MYP","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"דמי התקנה yesFiber","c":"3PY","w":"A12, A30, A41"},{"n":"התקנת ראוטר yesFiber","c":"3PN","w":"A12, A30, A41"},{"n":"חיבור סיבים yesFiber","c":"3PS","w":"A12, A30, A41"}],
+"CN שליחות":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"שליח ללא חיוב","c":"X1T","w":""},{"n":"בקרת קלט","c":"BKR","w":"A16, A17, A39"},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת ממירים","c":"התקנת ממירים","w":"A16, A17, A37"}],
+"התקנה V מיוחד":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"שקע חינם במועד ראשון","c":"ABO","w":"A11, A16, A17"},{"n":"צלחת 80","c":"D80","w":"A10, A16, A20, A26, A30, A43"},{"n":"התקנת ממיר","c":"התקנת ממיר רגיל/HD","w":"A00, A16, A17, A37"}]
+},
+"CH":{
+"מתקדם CH":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"התקנה ללא חיוב","c":"MY0","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת Android","c":"S1M","w":"A17"},{"n":"ספק כוח ל MOCA/HPNA","c":"X3H","w":""},{"n":"איסוף ממיר","c":"איסוף ממיר SD/HD","w":"A03, A30"}],
+"CH איסוף":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"איסוף","c":"איסוף YesUltra","w":"A17, A34, A41"}],
+"מתקלה להצעה לייט מתקדם":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"תקלה הצעה לייט מתקדם","c":"39M","w":""},{"n":"התקנה ללא חיוב","c":"MY0","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת Android","c":"S1M","w":"A17"},{"n":"ספק כוח ל MOCA/HPNA","c":"X3H","w":""},{"n":"איסוף ממיר","c":"איסוף ממיר SD/HD","w":"A03, A30"}],
+"חיבור מחדש":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"חיבור לקוח מחדש","c":"3FE","w":""},{"n":"התקנת שקע רשת / התקנת מתקדם","c":"382","w":""},{"n":"התקנת Android /SAT/VOD","c":"S1M","w":"A17"},{"n":"דמי התקנה","c":"MYP","w":""}],
+"מתקלה להצעה מתקדם":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"מתקלה להצעה מתקדם","c":"31U","w":""},{"n":"התקנה ללא חיוב","c":"MY0","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת Android","c":"S1M","w":"A17"},{"n":"ספק כוח ל MOCA/HPNA","c":"X3H","w":""},{"n":"איסוף ממיר","c":"איסוף ממיר SD/HD","w":"A03, A30"}],
+"CH yes Fiber-V":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"התקנת ראוטר yesFiber","c":"3PN","w":"A12, A30, A41"},{"n":"חיבור סיבים yesFiber","c":"3PS","w":"A12, A30, A41"},{"n":"תיול סיב בדירה/וילה","c":"5AF","w":"A30, A31, A37, A41, A44"},{"n":"דמי התקנה yesFiber / 1 תש","c":"3PY","w":"A12, A30, A41"}],
+"CH yes Fiber-A":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"דמי התקנה yesFiber","c":"3PY","w":"A12, A30, A41"},{"n":"התקנת ראוטר yesFiber","c":"3PN","w":"A12, A30, A41"},{"n":"חיבור סיבים yesFiber","c":"3PS","w":"A12, A30, A41"},{"n":"תיול סיב בדירה/וילה","c":"5AF","w":"A30, A31, A37, A41, A44"}],
+"CH רגיל":[{"n":"תיאום טכנאי","c":"A00","w":""}],
+"מתקלה להצעה לייט":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"מתקלה להצעה לייט","c":"34K","w":""},{"n":"התקנה ללא חיוב","c":"MY0","w":""},{"n":"התקנת שקע רשת","c":"38S","w":""},{"n":"התקנת Android","c":"S1M","w":"A17"},{"n":"ספק כוח ל MOCA/HPNA","c":"X3H","w":""},{"n":"איסוף ממיר","c":"איסוף ממיר SD/HD","w":"A03, A30"}],
+"תיקון התקנה Fiber-V":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תיקון התקנה לקו Fiber","c":"5A6","w":"A30"}],
+"CH ראוטר only":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"הגעת טכנאי לקוח סיבי","c":"N99","w":""},{"n":"החלפת נתבים","c":"N60","w":""}],
+"CH שליחות":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"שליח","c":"353","w":""}],
+"CH תשתית":[{"n":"תיאום טכנאי","c":"A00","w":""},{"n":"צורך בצוות וילות","c":"33F","w":"A26, A30, A37"}],
+"CH yes Fiber-V תשתית":[{"n":"הגעה לבית לקוח","c":"AAA","w":""},{"n":"זיכוי תיול סיב בוילה","c":"5B4","w":"A30, A31, A37, A41, A44"},{"n":"צורך בצוות וילות","c":"33F","w":"A26, A30, A37"},{"n":"התקנת ראוטר yesFiber","c":"3PN","w":"A12, A30, A41"},{"n":"חיבור סיבים yesFiber","c":"3PS","w":"A12, A30, A41"},{"n":"דמי התקנה 1 תש וילה","c":"R12","w":"A30"}],
+"CH LIGHT":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"CH מיוחד - תוכן (כרטיס/ממיר/שלט)","c":"CH מיוחד","w":"A08, A17"}],
+"CH תיקון התקנה":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תיקון התקנה","c":"322/33V/33W","w":"A03, A17, A30, A34"}],
+"תיקון התקנה Fiber-A":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"תיקון התקנה לקו Fiber","c":"5A6","w":"A30"}],
+"CH מיוחד":[{"n":"הגעת טכנאי /הגעה לבית הלקוח","c":"AAA","w":""},{"n":"צורך בצוות וילות","c":"33F","w":"A26, A30, A37"},{"n":"גובים רלוונטים - סולם שחיל","c":"358","w":"A26, A27, A30, A37, A43"}]
+}
+};
+
+var CL={SC:'sc',CN_T:'cntb',CN:'cn',CH:'ch'};
+var CN={SC:'SC – תקלות',CN_T:'CN_T – מעבר דירה',CN:'CN – התקנות',CH:'CH – שינויים'};
+
+function loadTasks(){
+  var cat=document.getElementById('cat').value;
+  var tw=document.getElementById('task-wrap');
+  var ts=document.getElementById('task');
+  var res=document.getElementById('result');
+  res.style.display='none';
+  res.innerHTML='';
+  if(!cat){tw.style.display='none';return;}
+  ts.innerHTML='<option value="">— בחר משימה —</option>';
+  var tasks=Object.keys(D[cat]);
+  for(var i=0;i<tasks.length;i++){
+    var o=document.createElement('option');
+    o.value=tasks[i];o.textContent=tasks[i];
+    ts.appendChild(o);
+  }
+  tw.style.display='block';
+}
+
+function showJobs(){
+  var cat=document.getElementById('cat').value;
+  var task=document.getElementById('task').value;
+  var res=document.getElementById('result');
+  if(!task){res.style.display='none';res.innerHTML='';return;}
+  var jobs=D[cat][task];
+  var bc=CL[cat]||'sc';
+  var rows='';
+  for(var i=0;i<jobs.length;i++){
+    var j=jobs[i];
+    var wt=j.w?j.w.split(',').map(function(w){return'<span class="wtag">'+w.trim()+'</span>';}).join(''):'<span style="color:#bbb">—</span>';
+    var bg=i%2===0?'':'background:#fafafa;';
+    rows+='<tr style="'+bg+'"><td class="num">ג\'וב '+(i+1)+'</td><td>'+j.n+'</td><td><span class="code">'+j.c+'</span></td><td class="wt">'+wt+'</td></tr>';
+  }
+  res.innerHTML='<div class="res-head"><span class="res-title">'+task+'</span><span class="badge '+bc+'">'+CN[cat]+'</span></div>'
+    +'<table><thead><tr><th style="width:60px">מס\'</th><th>שם ג\'וב</th><th style="width:120px">קוד</th><th>מיקום בוויזארד</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<button class="cp" id="cpbtn" onclick="doCopy()">העתק רשימה לשיתוף</button>';
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function doCopy(){
+  var cat=document.getElementById('cat').value;
+  var task=document.getElementById('task').value;
+  var jobs=D[cat][task];
+  var txt='משימה: '+task+' | '+CN[cat]+'\n'+'─'.repeat(36)+'\n';
+  for(var i=0;i<jobs.length;i++){
+    txt+='ג\'וב '+(i+1)+': '+jobs[i].n+'\n  קוד: '+jobs[i].c+' | ויזארד: '+(jobs[i].w||'—')+'\n';
+  }
+  txt+='─'.repeat(36);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){flash();}).catch(function(){fallback(txt);});
+  } else { fallback(txt); }
+}
+
+function fallback(txt){
+  var ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');flash();}catch(e){alert(txt);}
+  document.body.removeChild(ta);
+}
+
+function flash(){
+  var b=document.getElementById('cpbtn');
+  b.textContent='✓ הועתק!';b.classList.add('ok');
+  setTimeout(function(){b.textContent='העתק רשימה לשיתוף';b.classList.remove('ok');},2500);
+}
+</script>
+</body>
+</html>
